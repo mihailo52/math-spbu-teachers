@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Преподаватели Матмеха СПбГУ — Научные интересы и публикации</title>
+    <!-- Tailwind CSS для красивого и современного дизайна -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-50 text-gray-900 min-h-screen flex flex-col">
+
+    <!-- Шапка сайта -->
+    <header class="bg-blue-900 text-white shadow-md">
+        <div class="container mx-auto px-4 py-6 max-w-6xl">
+            <h1 class="text-3xl font-bold">Преподаватели Матмеха СПбГУ</h1>
+            <p class="text-blue-200 mt-1">Каталог научных публикаций, преподаваемых дисциплин и руководства студенческими работами</p>
+        </div>
+    </header>
+
+    <!-- Основной контент -->
+    <main class="container mx-auto px-4 py-8 max-w-6xl flex-grow">
+
+        <!-- Блок поиска и фильтрации -->
+        <div class="mb-8 bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-col md:flex-row gap-4 items-center justify-between">
+            <div class="w-full md:w-2/3 relative">
+                <input type="text" id="searchInput" placeholder="Поиск по ФИО, кафедре, интересам или дисциплинам..."
+                    class="w-full px-4 py-3 pl-12 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent">
+                <svg class="w-6 h-6 text-gray-400 absolute left-3 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+            </div>
+            <div class="text-sm text-gray-500 w-full md:w-auto text-right">
+                Найдено преподавателей: <span id="counter" class="font-bold text-blue-900">0</span>
+            </div>
+        </div>
+
+        <!-- Сетка карточек преподавателей -->
+        <div id="teachersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Сюда JavaScript динамически подгрузит карточки -->
+        </div>
+
+        <!-- Сообщение, если ничего не найдено -->
+        <div id="noResults" class="hidden text-center py-12 text-gray-500">
+            Преподаватели по вашему запросу не найдены.
+        </div>
+    </main>
+
+    <!-- Модальное окно с подробной информацией о преподавателе -->
+    <div id="teacherModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl relative">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-700 text-2xl font-bold">&times;</button>
+            <div id="modalContent">
+                <!-- Контент модального окна заполняется динамически -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Футер -->
+    <footer class="bg-gray-100 border-t border-gray-200 py-6 mt-12 text-center text-gray-600 text-sm">
+        <p>Данные собраны из Pure СПбГУ и Timetable СПбГУ для курсовой работы.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
