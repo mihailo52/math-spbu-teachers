@@ -2,29 +2,73 @@ let teachersData = [];
 
 // Стоп-слова для анализа названий публикаций
 const STOP_WORDS = new Set([
-    "и", "в", "на", "по", "для", "от", "до", "из", "к", "у", "о", "а", "но", "или", "ни", "не", "что", "как", "так", "это", "то", "же", "ли", "бы", "быть", "был", "была", "было", "были", "есть", "нет", "да", "же", "уже", "еще", "ещё", "только", "также", "такой", "такая", "такое", "такие", "этот", "эта", "это", "эти", "тот", "та", "те", "свой", "свои", "своя", "своё", "его", "её", "их", "мы", "вы", "он", "она", "они", "он", "при", "без", "над", "под", "за", "через", "между", "перед", "после", "через", "около", "против", "среди", "вместе", "внутри", "снаружи", "во", "об", "со", "из", "от", "до", "на", "при", "по", "за", "с", "к", "у", "о", "а", "и", "но", "или", "ни", "же", "ли", "бы", "быть", "был", "была", "было", "были", "есть", "нет", "да", "же", "уже", "еще", "ещё", "только", "также", "такой", "такая", "такое", "такие", "этот", "эта", "это", "эти", "тот", "та", "те", "свой", "свои", "своя", "своё", "его", "её", "их", "мы", "вы", "он", "она", "они", "он", "при", "без", "над", "под", "за", "через", "между", "перед", "после", "через", "около", "против", "среди", "вместе", "внутри", "снаружи", "во", "об", "со", "из", "от", "до", "на", "при", "по", "за", "с", "к", "у", "о", "а", "и", "но", "или", "ни", "же", "ли", "бы", "быть", "был", "была", "было", "были", "есть", "нет", "да",
-    "the", "of", "and", "to", "in", "for", "on", "with", "at", "by", "from", "as", "an", "a", "is", "are", "was", "were", "be", "been", "being", "have", "has", "had", "do", "does", "did", "will", "would", "could", "should", "may", "might", "can", "shall", "must", "not", "or", "but", "if", "then", "than", "that", "this", "these", "those", "it", "its", "he", "she", "they", "we", "you", "i", "me", "him", "her", "us", "them", "my", "your", "his", "her", "its", "our", "their", "some", "any", "all", "each", "every", "both", "few", "more", "most", "other", "such", "no", "nor", "only", "own", "same", "so", "than", "too", "very", "just", "about", "above", "after", "again", "against", "before", "between", "during", "through", "under", "until", "while", "where", "when", "why", "how", "what", "which", "who", "whom", "whose", "study", "studies", "analysis", "approach", "method", "methods", "model", "models", "based", "using", "used", "new", "novel", "results", "result", "paper", "article", "research", "researches", "work", "works", "problem", "problems", "data", "system", "systems", "application", "applications", "algorithm", "algorithms", "theory", "theoretical", "numerical", "experimental", "experimental", "computational", "scientific", "science", "mathematical", "mathematics", "math", "physical", "physics", "chemical", "chemistry", "biological", "biology", "engineering", "technology", "technologies", "development", "developments", "design", "designs", "control", "controls", "optimization", "optimized", "optimized", "approximation", "approximations", "equation", "equations", "function", "functions", "solution", "solutions", "process", "processes", "time", "times", "space", "spaces", "case", "cases", "example", "examples", "general", "generalized", "special", "particular", "different", "various", "several", "many", "most", "first", "second", "third", "last", "next", "previous", "current", "recent", "modern", "classical", "traditional", "novel", "new", "old", "existing", "proposed", "presented", "introduced", "developed", "constructed", "obtained", "found", "shown", "proved", "demonstrated", "investigated", "studied", "considered", "analyzed", "discussed", "reviewed", "summarized", "compared", "evaluated", "tested", "verified", "validated", "implemented", "applied", "extended", "improved", "enhanced", "modified", "adapted", "combined", "integrated", "hybrid", "multi", "single", "double", "triple", "large", "small", "high", "low", "fast", "slow", "strong", "weak", "deep", "shallow", "wide", "narrow", "long", "short", "high", "low", "good", "bad", "better", "best", "worse", "worst", "more", "less", "most", "least", "very", "quite", "rather", "fairly", "extremely", "highly", "significantly", "substantially", "considerably", "remarkably", "notably", "importantly", "interestingly", "surprisingly", "unexpectedly", "clearly", "obviously", "evidently", "apparently", "seemingly", "probably", "possibly", "likely", "unlikely", "certainly", "definitely", "absolutely", "completely", "totally", "fully", "partially", "mainly", "mostly", "primarily", "essentially", "basically", "fundamentally", "ultimately", "finally", "eventually", "initially", "originally", "currently", "recently", "previously", "formerly", "traditionally", "conventionally", "typically", "usually", "generally", "commonly", "frequently", "often", "sometimes", "occasionally", "rarely", "seldom", "never", "always", "ever", "never", "always", "ever", "never", "always", "ever"
+    "и", "в", "на", "по", "для", "от", "до", "из", "к", "у", "о", "а", "но", "или", "ни", "не", "что", "как", "так", "это", "то", "же", "ли", "бы", "быть", "был", "была", "было", "были", "есть", "нет", "да", "уже", "еще", "ещё", "только", "также", "такой", "такая", "такое", "такие", "этот", "эта", "эти", "тот", "та", "те", "свой", "свои", "своя", "своё", "его", "её", "их", "мы", "вы", "он", "она", "они", "при", "без", "над", "под", "за", "через", "между", "перед", "после", "около", "против", "среди", "вместе", "внутри", "во", "об", "со", "с",
+    "the", "of", "and", "to", "in", "for", "on", "with", "at", "by", "from", "as", "an", "a", "is", "are", "was", "were", "be", "been", "being", "have", "has", "had", "do", "does", "did", "will", "would", "could", "should", "may", "might", "can", "shall", "must", "not", "or", "but", "if", "then", "than", "that", "this", "these", "those", "it", "its", "he", "she", "they", "we", "you", "i", "me", "him", "her", "us", "them", "my", "your", "his", "her", "its", "our", "their", "some", "any", "all", "each", "every", "both", "few", "more", "most", "other", "such", "no", "nor", "only", "own", "same", "so", "too", "very", "just", "about", "above", "after", "again", "against", "before", "between", "during", "through", "under", "until", "while", "where", "when", "why", "how", "what", "which", "who", "whom", "whose"
 ]);
 
-// Извлекаем ключевые темы из названий публикаций
+// Извлекаем направление научной деятельности из ВСЕХ названий публикаций
+// Используем биграммы и триграммы, чтобы получать осмысленные фразы
+// (например "теория галуа", "дифференциальные уравнения"), а не отдельные слова
 function extractTopics(publications) {
     if (!publications || publications.length === 0) return [];
-    const wordFreq = {};
+    const phraseFreq = {};
+
     publications.forEach(pub => {
         const title = (pub.title || "").toLowerCase();
-        // Разбиваем на слова (кириллица и латиница)
-        const words = title.match(/[а-яёa-z]{4,}/g) || [];
-        words.forEach(w => {
-            if (!STOP_WORDS.has(w)) {
-                wordFreq[w] = (wordFreq[w] || 0) + 1;
-            }
+        // Разбиваем на слова (кириллица и латиница, от 3 символов)
+        const words = title.match(/[а-яёa-z]{3,}/g) || [];
+        // Оставляем только значимые слова
+        const meaningful = words.filter(w => !STOP_WORDS.has(w));
+
+        // Одиночные значимые слова (вес 1)
+        meaningful.forEach(w => {
+            phraseFreq[w] = (phraseFreq[w] || 0) + 1;
         });
+
+        // Биграммы — двухсловные фразы (вес 2, т.к. более информативны)
+        for (let i = 0; i < meaningful.length - 1; i++) {
+            const bigram = meaningful[i] + " " + meaningful[i + 1];
+            phraseFreq[bigram] = (phraseFreq[bigram] || 0) + 2;
+        }
+
+        // Триграммы — трёхсловные фразы (вес 3)
+        for (let i = 0; i < meaningful.length - 2; i++) {
+            const trigram = meaningful[i] + " " + meaningful[i + 1] + " " + meaningful[i + 2];
+            phraseFreq[trigram] = (phraseFreq[trigram] || 0) + 3;
+        }
     });
-    // Сортируем по частоте и берём топ-6
-    return Object.entries(wordFreq)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 6)
-        .map(e => e[0]);
+
+    // Сортируем по частоте (с учётом весов)
+    const sorted = Object.entries(phraseFreq)
+        .sort((a, b) => b[1] - a[1]);
+
+    // Отбираем топ, убирая дубли: если фраза является подстрокой
+    // уже выбранной более длинной фразы — пропускаем
+    const result = [];
+    const chosen = new Set();
+    for (const [phrase, freq] of sorted) {
+        // Пропускаем фразу, если она содержится в уже выбранной
+        const isSubsumed = result.some(r => r.includes(phrase) && r !== phrase);
+        if (isSubsumed) continue;
+        // Пропускаем одиночное слово, если оно входит в уже выбранную фразу
+        const wordSubsumed = phrase.split(" ").length === 1 && result.some(r => r.split(" ").includes(phrase));
+        if (wordSubsumed) continue;
+        // Минимальная частота: хотя бы 2 упоминания (или 1 для малого числа публикаций)
+        if (freq < 2 && result.length > 0) {
+            // Допускаем одиночные редкие слова только если мало публикаций
+            if (phrase.split(" ").length === 1) continue;
+        }
+        result.push(phrase);
+        chosen.add(phrase);
+        if (result.length >= 8) break;
+    }
+
+    // Если ничего не нашлось (мало публикаций) — берём просто топ-5 слов
+    if (result.length === 0) {
+        return sorted.slice(0, 5).map(e => e[0]);
+    }
+
+    return result;
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
