@@ -43,9 +43,13 @@ function renderTeachers(list) {
         const card = document.createElement("div");
         card.className = "bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition flex flex-col justify-between";
 
-        const interestsHtml = (t.interests && t.interests.length > 0)
-            ? t.interests.slice(0, 4).map(tag => `<span class="bg-blue-50 text-blue-700 text-xs px-2.5 py-1 rounded-full">${tag}</span>`).join("")
-            : '<span class="text-gray-400 text-xs">Интересы не указаны</span>';
+        // Если у преподавателя нет явных интересов – используем первые 4 дисциплины как proxy‑интересы
+const derivedInterests = (t.interests && t.interests.length > 0)
+    ? t.interests
+    : (t.disciplines && t.disciplines.length > 0 ? t.disciplines.slice(0, 4) : []);
+const interestsHtml = derivedInterests.length > 0
+    ? derivedInterests.map(tag => `<span class="bg-blue-50 text-blue-700 text-xs px-2.5 py-1 rounded-full">${tag}</span>`).join("")
+    : '<span class="text-gray-400 text-xs">Интересы не указаны</span>';
 
         const disciplinesHtml = (t.disciplines && t.disciplines.length > 0)
             ? `<p class="text-sm text-gray-600 mt-2"><strong>Дисциплины:</strong> ${t.disciplines.slice(0, 3).join(", ")}${t.disciplines.length > 3 ? '...' : ''}</p>`
@@ -77,8 +81,12 @@ function openTeacherModal(fio) {
 
     const modalContent = document.getElementById("modalContent");
 
-    const interestsList = (t.interests && t.interests.length > 0)
-        ? t.interests.map(i => `<span class="bg-blue-50 text-blue-700 text-xs px-3 py-1 rounded-full">${i}</span>`).join("")
+    // Деривируем "чем занимается" из дисциплин и тем публикаций
+    const derivedInterests = (t.interests && t.interests.length > 0)
+        ? t.interests
+        : (t.disciplines && t.disciplines.length > 0 ? t.disciplines.slice(0, 6) : []);
+    const interestsList = derivedInterests.length > 0
+        ? derivedInterests.map(i => `<span class="bg-blue-50 text-blue-700 text-xs px-3 py-1 rounded-full">${i}</span>`).join("")
         : '<p class="text-gray-400 text-sm">Нет данных</p>';
 
     const disciplinesList = (t.disciplines && t.disciplines.length > 0)
@@ -102,11 +110,31 @@ function openTeacherModal(fio) {
         ? `<a href="${t.pure_profile_url}" target="_blank" class="text-blue-600 hover:underline text-sm font-medium">Профиль в Pure СПбГУ ↗</a>`
         : '';
 
+    // Генерируем краткое описание "чем занимается" на основе дисциплин и названий публикаций
+    const descParts = [];
+    if (t.disciplines && t.disciplines.length > 0) {
+        descParts.push(`Преподаёт: ${t.disciplines.slice(0, 3).join(", ")}.`);
+    }
+    if (t.publications && t.publications.length > 0) {
+        const pubTitles = t.publications.map(p => p.title).join(" ").toLowerCase();
+        const topicKeywords = ["машинное обучение", "нейронные сети", "оптимизация", "анализ данных", "алгоритм", "программирование", "базы данных", "веб", "математическое моделирование", "статистика", "искусственный интеллект", "компьютерное зрение", "обработка естественного языка", "распределенные системы", "кибербезопасность", "теория вероятностей", "дифференциальные уравнения", "численные методы"];
+        const foundTopics = topicKeywords.filter(kw => pubTitles.includes(kw));
+        if (foundTopics.length > 0) {
+            descParts.push(`Научные интересы включают: ${foundTopics.join(", ")}.`);
+        }
+    }
+    const description = descParts.length > 0 ? descParts.join(" ") : "Информация о направлении деятельности уточняется.";
+
     modalContent.innerHTML = `
         <div class="mb-6">
             <h2 class="text-2xl font-bold text-blue-900">${t.fio}</h2>
             <p class="text-sm text-gray-600 mt-1">${t.department || ''}</p>
             <div class="mt-2">${pureLink}</div>
+        </div>
+
+        <div class="bg-blue-50 border border-blue-100 rounded-lg p-4 mb-6">
+            <h4 class="font-semibold text-blue-900 mb-1">Чем занимается</h4>
+            <p class="text-sm text-gray-700">${description}</p>
         </div>
 
         <div class="space-y-6">
