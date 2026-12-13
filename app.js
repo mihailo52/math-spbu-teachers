@@ -1,5 +1,32 @@
 let teachersData = [];
 
+// Стоп-слова для анализа названий публикаций
+const STOP_WORDS = new Set([
+    "и", "в", "на", "по", "для", "от", "до", "из", "к", "у", "о", "а", "но", "или", "ни", "не", "что", "как", "так", "это", "то", "же", "ли", "бы", "быть", "был", "была", "было", "были", "есть", "нет", "да", "же", "уже", "еще", "ещё", "только", "также", "такой", "такая", "такое", "такие", "этот", "эта", "это", "эти", "тот", "та", "те", "свой", "свои", "своя", "своё", "его", "её", "их", "мы", "вы", "он", "она", "они", "он", "при", "без", "над", "под", "за", "через", "между", "перед", "после", "через", "около", "против", "среди", "вместе", "внутри", "снаружи", "во", "об", "со", "из", "от", "до", "на", "при", "по", "за", "с", "к", "у", "о", "а", "и", "но", "или", "ни", "же", "ли", "бы", "быть", "был", "была", "было", "были", "есть", "нет", "да", "же", "уже", "еще", "ещё", "только", "также", "такой", "такая", "такое", "такие", "этот", "эта", "это", "эти", "тот", "та", "те", "свой", "свои", "своя", "своё", "его", "её", "их", "мы", "вы", "он", "она", "они", "он", "при", "без", "над", "под", "за", "через", "между", "перед", "после", "через", "около", "против", "среди", "вместе", "внутри", "снаружи", "во", "об", "со", "из", "от", "до", "на", "при", "по", "за", "с", "к", "у", "о", "а", "и", "но", "или", "ни", "же", "ли", "бы", "быть", "был", "была", "было", "были", "есть", "нет", "да",
+    "the", "of", "and", "to", "in", "for", "on", "with", "at", "by", "from", "as", "an", "a", "is", "are", "was", "were", "be", "been", "being", "have", "has", "had", "do", "does", "did", "will", "would", "could", "should", "may", "might", "can", "shall", "must", "not", "or", "but", "if", "then", "than", "that", "this", "these", "those", "it", "its", "he", "she", "they", "we", "you", "i", "me", "him", "her", "us", "them", "my", "your", "his", "her", "its", "our", "their", "some", "any", "all", "each", "every", "both", "few", "more", "most", "other", "such", "no", "nor", "only", "own", "same", "so", "than", "too", "very", "just", "about", "above", "after", "again", "against", "before", "between", "during", "through", "under", "until", "while", "where", "when", "why", "how", "what", "which", "who", "whom", "whose", "study", "studies", "analysis", "approach", "method", "methods", "model", "models", "based", "using", "used", "new", "novel", "results", "result", "paper", "article", "research", "researches", "work", "works", "problem", "problems", "data", "system", "systems", "application", "applications", "algorithm", "algorithms", "theory", "theoretical", "numerical", "experimental", "experimental", "computational", "scientific", "science", "mathematical", "mathematics", "math", "physical", "physics", "chemical", "chemistry", "biological", "biology", "engineering", "technology", "technologies", "development", "developments", "design", "designs", "control", "controls", "optimization", "optimized", "optimized", "approximation", "approximations", "equation", "equations", "function", "functions", "solution", "solutions", "process", "processes", "time", "times", "space", "spaces", "case", "cases", "example", "examples", "general", "generalized", "special", "particular", "different", "various", "several", "many", "most", "first", "second", "third", "last", "next", "previous", "current", "recent", "modern", "classical", "traditional", "novel", "new", "old", "existing", "proposed", "presented", "introduced", "developed", "constructed", "obtained", "found", "shown", "proved", "demonstrated", "investigated", "studied", "considered", "analyzed", "discussed", "reviewed", "summarized", "compared", "evaluated", "tested", "verified", "validated", "implemented", "applied", "extended", "improved", "enhanced", "modified", "adapted", "combined", "integrated", "hybrid", "multi", "single", "double", "triple", "large", "small", "high", "low", "fast", "slow", "strong", "weak", "deep", "shallow", "wide", "narrow", "long", "short", "high", "low", "good", "bad", "better", "best", "worse", "worst", "more", "less", "most", "least", "very", "quite", "rather", "fairly", "extremely", "highly", "significantly", "substantially", "considerably", "remarkably", "notably", "importantly", "interestingly", "surprisingly", "unexpectedly", "clearly", "obviously", "evidently", "apparently", "seemingly", "probably", "possibly", "likely", "unlikely", "certainly", "definitely", "absolutely", "completely", "totally", "fully", "partially", "mainly", "mostly", "primarily", "essentially", "basically", "fundamentally", "ultimately", "finally", "eventually", "initially", "originally", "currently", "recently", "previously", "formerly", "traditionally", "conventionally", "typically", "usually", "generally", "commonly", "frequently", "often", "sometimes", "occasionally", "rarely", "seldom", "never", "always", "ever", "never", "always", "ever", "never", "always", "ever"
+]);
+
+// Извлекаем ключевые темы из названий публикаций
+function extractTopics(publications) {
+    if (!publications || publications.length === 0) return [];
+    const wordFreq = {};
+    publications.forEach(pub => {
+        const title = (pub.title || "").toLowerCase();
+        // Разбиваем на слова (кириллица и латиница)
+        const words = title.match(/[а-яёa-z]{4,}/g) || [];
+        words.forEach(w => {
+            if (!STOP_WORDS.has(w)) {
+                wordFreq[w] = (wordFreq[w] || 0) + 1;
+            }
+        });
+    });
+    // Сортируем по частоте и берём топ-6
+    return Object.entries(wordFreq)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 6)
+        .map(e => e[0]);
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
     try {
         const response = await fetch("publications.json");
@@ -12,15 +39,14 @@ document.addEventListener("DOMContentLoaded", async () => {
             `<p class="col-span-3 text-red-500 text-center">Ошибка загрузки файла publications.json. Убедитесь, что запуск идет через локальный сервер.</p>`;
     }
 
-    // Обработчик ввода в строку поиска
     document.getElementById("searchInput").addEventListener("input", (e) => {
         const query = e.target.value.toLowerCase().trim();
         const filtered = teachersData.filter(t => {
             const fio = (t.fio || "").toLowerCase();
             const dept = (t.department || "").toLowerCase();
-            const interests = (t.interests || []).join(" ").toLowerCase();
             const disciplines = (t.disciplines || []).join(" ").toLowerCase();
-            return fio.includes(query) || dept.includes(query) || interests.includes(query) || disciplines.includes(query);
+            const topics = extractTopics(t.publications).join(" ").toLowerCase();
+            return fio.includes(query) || dept.includes(query) || disciplines.includes(query) || topics.includes(query);
         });
         renderTeachers(filtered);
         document.getElementById("counter").textContent = filtered.length;
@@ -43,13 +69,10 @@ function renderTeachers(list) {
         const card = document.createElement("div");
         card.className = "bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition flex flex-col justify-between";
 
-        // Если у преподавателя нет явных интересов – используем первые 4 дисциплины как proxy‑интересы
-const derivedInterests = (t.interests && t.interests.length > 0)
-    ? t.interests
-    : (t.disciplines && t.disciplines.length > 0 ? t.disciplines.slice(0, 4) : []);
-const interestsHtml = derivedInterests.length > 0
-    ? derivedInterests.map(tag => `<span class="bg-blue-50 text-blue-700 text-xs px-2.5 py-1 rounded-full">${tag}</span>`).join("")
-    : '<span class="text-gray-400 text-xs">Интересы не указаны</span>';
+        const topics = extractTopics(t.publications);
+        const topicsHtml = topics.length > 0
+            ? topics.map(tag => `<span class="bg-indigo-50 text-indigo-700 text-xs px-2.5 py-1 rounded-full">${tag}</span>`).join("")
+            : '<span class="text-gray-400 text-xs">Темы не определены</span>';
 
         const disciplinesHtml = (t.disciplines && t.disciplines.length > 0)
             ? `<p class="text-sm text-gray-600 mt-2"><strong>Дисциплины:</strong> ${t.disciplines.slice(0, 3).join(", ")}${t.disciplines.length > 3 ? '...' : ''}</p>`
@@ -60,7 +83,7 @@ const interestsHtml = derivedInterests.length > 0
                 <h3 class="font-bold text-lg text-blue-900">${t.fio}</h3>
                 <p class="text-xs text-gray-500 mt-0.5">${t.department || 'Кафедра не указана'}</p>
                 <div class="flex flex-wrap gap-1.5 mt-3">
-                    ${interestsHtml}
+                    ${topicsHtml}
                 </div>
                 ${disciplinesHtml}
             </div>
@@ -81,13 +104,10 @@ function openTeacherModal(fio) {
 
     const modalContent = document.getElementById("modalContent");
 
-    // Деривируем "чем занимается" из дисциплин и тем публикаций
-    const derivedInterests = (t.interests && t.interests.length > 0)
-        ? t.interests
-        : (t.disciplines && t.disciplines.length > 0 ? t.disciplines.slice(0, 6) : []);
-    const interestsList = derivedInterests.length > 0
-        ? derivedInterests.map(i => `<span class="bg-blue-50 text-blue-700 text-xs px-3 py-1 rounded-full">${i}</span>`).join("")
-        : '<p class="text-gray-400 text-sm">Нет данных</p>';
+    const topics = extractTopics(t.publications);
+    const topicsHtml = topics.length > 0
+        ? topics.map(i => `<span class="bg-indigo-50 text-indigo-700 text-xs px-3 py-1 rounded-full">${i}</span>`).join("")
+        : '<p class="text-gray-400 text-sm">Темы не определены</p>';
 
     const disciplinesList = (t.disciplines && t.disciplines.length > 0)
         ? t.disciplines.map(d => `<li class="text-sm text-gray-700">${d}</li>`).join("")
@@ -110,21 +130,6 @@ function openTeacherModal(fio) {
         ? `<a href="${t.pure_profile_url}" target="_blank" class="text-blue-600 hover:underline text-sm font-medium">Профиль в Pure СПбГУ ↗</a>`
         : '';
 
-    // Генерируем краткое описание "чем занимается" на основе дисциплин и названий публикаций
-    const descParts = [];
-    if (t.disciplines && t.disciplines.length > 0) {
-        descParts.push(`Преподаёт: ${t.disciplines.slice(0, 3).join(", ")}.`);
-    }
-    if (t.publications && t.publications.length > 0) {
-        const pubTitles = t.publications.map(p => p.title).join(" ").toLowerCase();
-        const topicKeywords = ["машинное обучение", "нейронные сети", "оптимизация", "анализ данных", "алгоритм", "программирование", "базы данных", "веб", "математическое моделирование", "статистика", "искусственный интеллект", "компьютерное зрение", "обработка естественного языка", "распределенные системы", "кибербезопасность", "теория вероятностей", "дифференциальные уравнения", "численные методы"];
-        const foundTopics = topicKeywords.filter(kw => pubTitles.includes(kw));
-        if (foundTopics.length > 0) {
-            descParts.push(`Научные интересы включают: ${foundTopics.join(", ")}.`);
-        }
-    }
-    const description = descParts.length > 0 ? descParts.join(" ") : "Информация о направлении деятельности уточняется.";
-
     modalContent.innerHTML = `
         <div class="mb-6">
             <h2 class="text-2xl font-bold text-blue-900">${t.fio}</h2>
@@ -132,15 +137,10 @@ function openTeacherModal(fio) {
             <div class="mt-2">${pureLink}</div>
         </div>
 
-        <div class="bg-blue-50 border border-blue-100 rounded-lg p-4 mb-6">
-            <h4 class="font-semibold text-blue-900 mb-1">Чем занимается</h4>
-            <p class="text-sm text-gray-700">${description}</p>
-        </div>
-
         <div class="space-y-6">
             <div>
-                <h4 class="font-semibold text-gray-800 mb-2">Научные интересы и ключевые слова</h4>
-                <div class="flex flex-wrap gap-2">${interestsList}</div>
+                <h4 class="font-semibold text-gray-800 mb-2">Направление научной деятельности</h4>
+                <div class="flex flex-wrap gap-2">${topicsHtml}</div>
             </div>
 
             <div>
