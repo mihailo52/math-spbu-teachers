@@ -355,6 +355,8 @@ def fetch_timetable_disciplines(fio, session):
 def search_pure_profile(fio, session):
     parts = fio.split()
     surname = parts[0] if parts else fio
+    first_name = parts[1] if len(parts) > 1 else ""
+    middle_name = parts[2] if len(parts) > 2 else ""
     search_url = f"{PURE_BASE_URL}/search?q={quote(surname)}&section=persons"
     soup = fetch_soup(search_url, session)
     time.sleep(5.0)
@@ -363,7 +365,11 @@ def search_pure_profile(fio, session):
     person_links = soup.find_all("a", href=re.compile(r"/persons/"))
     for link in person_links:
         link_text = link.get_text(" ", strip=True).lower()
-        if surname.lower() in link_text:
+        # Сравниваем полное ФИО: фамилия + имя (минимально) в тексте ссылки
+        # Чтобы избежать подмены: Ловягин → профиль Ловягина (психолог)
+        has_surname = surname.lower() in link_text
+        has_first_name = first_name.lower() in link_text
+        if has_surname and has_first_name:
             return urljoin(PURE_BASE_URL, link["href"])
     return "not_found"
 
