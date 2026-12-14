@@ -97,18 +97,46 @@ document.addEventListener("DOMContentLoaded", async () => {
             `<p class="col-span-3 text-red-500 text-center">Ошибка загрузки файла publications.json. Убедитесь, что запуск идет через локальный сервер.</p>`;
     }
 
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-        const query = e.target.value.toLowerCase().trim();
+        // Загружаем уникальные кафедры для фильтра
+    const departments = [...new Set(teachersData.map(t => t.department).filter(Boolean))];
+    const departmentSelect = document.getElementById("departmentFilter");
+    departments.forEach(dept => {
+        const option = document.createElement("option");
+        option.value = dept;
+        option.textContent = dept;
+        departmentSelect.appendChild(option);
+    });
+
+    // Обработчик поиска
+    document.getElementById("searchInput").addEventListener("input", filterTeachers);
+    departmentSelect.addEventListener("change", filterTeachers);
+
+    function filterTeachers() {
+        const query = document.getElementById("searchInput").value.toLowerCase().trim();
+        const selectedDept = document.getElementById("departmentFilter").value;
+
         const filtered = teachersData.filter(t => {
             const fio = (t.fio || "").toLowerCase();
             const dept = (t.department || "").toLowerCase();
             const disciplines = (t.disciplines || []).join(" ").toLowerCase();
             const topics = extractMathematicalTopics(t.publications, t.department).join(" ").toLowerCase();
-            return fio.includes(query) || dept.includes(query) || disciplines.includes(query) || topics.includes(query);
+
+            // Фильтр по текстовому запросу
+            const matchesSearch = !query ||
+                fio.includes(query) ||
+                dept.includes(query) ||
+                disciplines.includes(query) ||
+                topics.includes(query);
+
+            // Фильтр по кафедре
+            const matchesDept = !selectedDept || dept === selectedDept;
+
+            return matchesSearch && matchesDept;
         });
+
         renderTeachers(filtered);
         document.getElementById("counter").textContent = filtered.length;
-    });
+    }
 });
 
 function renderTeachers(list) {
