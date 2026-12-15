@@ -357,21 +357,60 @@ def search_pure_profile(fio, session):
     surname = parts[0] if parts else fio
     first_name = parts[1] if len(parts) > 1 else ""
     middle_name = parts[2] if len(parts) > 2 else ""
-    search_url = f"{PURE_BASE_URL}/search?q={quote(surname)}&section=persons"
+
+    # Поиск по полному ФИО (фамилия + имя + отчество) для точности
+    search_query = f"{surname} {first_name} {middle_name}".strip()
+    search_url = f"{PURE_BASE_URL}/search?q={quote(search_query)}&section=persons"
     soup = fetch_soup(search_url, session)
     time.sleep(5.0)
     if not soup:
         return "not_found"
+
     person_links = soup.find_all("a", href=re.compile(r"/persons/"))
     for link in person_links:
         link_text = link.get_text(" ", strip=True).lower()
-        # Сравниваем полное ФИО: фамилия + имя (минимально) в тексте ссылки
-        # Чтобы избежать подмены: Ловягин → профиль Ловягина (психолог)
+        # Строгая проверка: все три части ФИО должны присутствовать
         has_surname = surname.lower() in link_text
         has_first_name = first_name.lower() in link_text
-        if has_surname and has_first_name:
-            return urljoin(PURE_BASE_URL, link["href"])
+        has_middle_name = middle_name.lower() in link_text if middle_name else True
+
+        if has_surname and has_first_name and has_middle_name:
+            # Дополнительная проверка: заходим в профиль и смотрим кафедру
+            profile_url = urljoin(PURE_BASE_URL, link["href"])
+            if _verify_profile_department(profile_url, session):
+                return profile_url
     return "not_found"
+
+
+def _verify_profile_department(profile_url, session):
+    """Проверяет, что профиль принадлежит преподавателю с нужной кафедрой (МатМех/СПбГУ)"""
+    soup = fetch_soup(profile_url, session)
+    time.sleep(2.0)
+    if not soup:
+        return False
+    text = soup.get_text(" ", strip=True).lower()
+    # Ключевые слова, указывающие на МатМех/Информатику/Физику/Математику СПбГУ
+    mathmech_keywords = [
+        "математик", "физик", "информатик", "механик",
+        "кафедра", "спбгу", "санкт-петербургский государственный университет",
+        "mathematics", "physics", "computer science", "informatics",
+        "applied mathematics", "software engineering", "matmech"
+    ]
+    # Исключающие слова (психология, медицина, экономика и т.д.)
+    exclude_keywords = [
+        "психолог", "психология", "medical", "medicine", "клиник", "больница",
+        "экономик", "экономика", "менеджмент", "юрид", "право", "law",
+        "филолог", "историк", "социолог", "политолог", "journalism", "media",
+        "art", "design", "архитект", "биолог", "химик", "геолог"
+    ]
+    for kw in exclude_keywords:
+        if kw in text:
+            return False
+    for kw in mathmech_keywords:
+        if kw in text:
+            return True
+    # Если не нашли явных маркеров — считаем подозрительным
+    return False
 
 
 if __name__ == "__main__":

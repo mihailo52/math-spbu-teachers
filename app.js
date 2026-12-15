@@ -100,6 +100,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         // Загружаем уникальные кафедры для фильтра
     const departments = [...new Set(teachersData.map(t => t.department).filter(Boolean))];
     const departmentSelect = document.getElementById("departmentFilter");
+
     departments.forEach(dept => {
         const option = document.createElement("option");
         option.value = dept;
@@ -128,8 +129,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 disciplines.includes(query) ||
                 topics.includes(query);
 
-            // Фильтр по кафедре
-            const matchesDept = !selectedDept || dept === selectedDept;
+            // Фильтр по кафедре - строгое сравнение (оба в нижнем регистре)
+            const matchesDept = !selectedDept || dept === selectedDept.toLowerCase();
 
             return matchesSearch && matchesDept;
         });
