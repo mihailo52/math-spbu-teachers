@@ -1,32 +1,62 @@
-# Math-Spbu Teachers - Research Topics and Publications
+# SPbU MatMech Faculty Web Application
 
-This project displays a catalog of teachers from the Mathematical Department at Saint Petersburg State University (SPbU), showing:
-
-- **Research Topics**: Derived from publication titles using word frequency analysis (excluding stop words and non-math terms)
-- **Disciplines Taught**: Real disciplines from the Timetable SPbU API, not just profile tags
-- **Supervised Student Works**: Diploma and coursework data
-- **Publications**: Full publication records from Pure SPbGU portal
+## Overview
+This project provides a web application for displaying faculty members from the Department of Mathematics and Mechanics (MatMech) at St. Petersburg State University (SPbU). The application includes:
+- Faculty publications
+- Research topics
+- Supervised works
+- Disciplines taught
 
 ## Features
-- 🔍 Search by teacher name, department, disciplines, or research topics
-- 📚 View detailed profiles with publications, supervised works, and research direction
-- 📊 Visualized as indigo badges for research topics
+- Dynamic filtering by department
+- Search functionality
+- Responsive design using Tailwind CSS
+- JSON data management for faculty information
 
-## How to Use
-1. Open the site at https://mihailo52.github.io/math-spbu-teachers/
-2. Search for teachers by name, department, or research topics
-3. Click "Подробнее" (Details) to see full profile with publications and research direction
+## Setup Instructions
 
-## Data Sources
-- **Publications**: Pure SPbGU portal (https://pureportal.spbu.ru)
-- **Disciplines**: Timetable SPbU API (https://timetable.spbu.ru)
-- **Timetable API**: https://timetable.spbu.ru/api/v1/educators/search/{surname}
+### Prerequisites
+- Node.js installed
+- GitHub Pages account for deployment
 
-## Project Structure
-- `site/` - Frontend files (HTML, CSS, JavaScript)
-- `publications.json` - Full dataset of 338 teachers with publications and research data
-- `site/app.js` - Core logic for topic extraction and filtering
-- `site/publications.json` - Source dataset (5.2MB, 338 teachers)
+### Local Development
+1. Clone the repository:
+   ```bash
+   git clone <your-repo-url>
+   cd site
+   ```
 
-## Note
-This is a static site that runs locally or via GitHub Pages. The data is pre-processed and does not require server-side processing.
+2. Open `index.html` in a browser to view the application.
+
+### Deployment to GitHub Pages
+1. Push your changes to the `main` branch.
+2. Go to your GitHub repository settings.
+3. Navigate to the "Pages" section and enable GitHub Pages.
+4. Select the `main` branch as the source.
+5. Wait for the deployment to complete (usually a few minutes).
+
+## Data Structure
+The `publications.json` file contains structured data about faculty members, including:
+- Name
+- Department
+- Publications
+- Research topics
+- Supervised works
+- Disciplines
+
+## How to Update Data
+1. Update the `publications.json` file with the latest data.
+2. Commit and push the changes to the `main` branch.
+3. Refresh the browser to see the updated data.
+
+## Known Issues
+- Ensure browser cache is cleared (Ctrl+F5) after updating data to see changes.
+- GitHub Pages may take a few minutes to update after pushing changes.
+
+## Contact
+For any questions or issues, please contact:
+- [Your Name]
+- [Your Email]
+
+## License
+This project is open-source and available under the MIT License.

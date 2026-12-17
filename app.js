@@ -87,30 +87,30 @@ function extractMathematicalTopics(publications, department) {
 
 document.addEventListener("DOMContentLoaded", async () => {
     try {
-        const response = await fetch("publications.json");
+        const response = await fetch("publications.json?v=" + Date.now());
         teachersData = await response.json();
         renderTeachers(teachersData);
         document.getElementById("counter").textContent = teachersData.length;
+
+        // Загружаем уникальные кафедры для фильтра ПОСЛЕ загрузки данных
+        const departments = [...new Set(teachersData.map(t => t.department).filter(Boolean))];
+        const departmentSelect = document.getElementById("departmentFilter");
+
+        departments.forEach(dept => {
+            const option = document.createElement("option");
+            option.value = dept;
+            option.textContent = dept;
+            departmentSelect.appendChild(option);
+        });
+
+        // Обработчик поиска
+        document.getElementById("searchInput").addEventListener("input", filterTeachers);
+        departmentSelect.addEventListener("change", filterTeachers);
     } catch (error) {
         console.error("Ошибка загрузки данных:", error);
         document.getElementById("teachersGrid").innerHTML =
             `<p class="col-span-3 text-red-500 text-center">Ошибка загрузки файла publications.json. Убедитесь, что запуск идет через локальный сервер.</p>`;
     }
-
-        // Загружаем уникальные кафедры для фильтра
-    const departments = [...new Set(teachersData.map(t => t.department).filter(Boolean))];
-    const departmentSelect = document.getElementById("departmentFilter");
-
-    departments.forEach(dept => {
-        const option = document.createElement("option");
-        option.value = dept;
-        option.textContent = dept;
-        departmentSelect.appendChild(option);
-    });
-
-    // Обработчик поиска
-    document.getElementById("searchInput").addEventListener("input", filterTeachers);
-    departmentSelect.addEventListener("change", filterTeachers);
 
     function filterTeachers() {
         const query = document.getElementById("searchInput").value.toLowerCase().trim();
