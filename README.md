@@ -60,3 +60,35 @@ For any questions or issues, please contact:
 
 ## License
 This project is open-source and available under the MIT License.
+
+## Обновление данных парсером
+
+Парсер проверяет всех преподавателей из `publications.json`; существующие непустые списки публикаций не пропускаются.
+
+Установить зависимости:
+
+```bash
+python -m pip install requests beautifulsoup4 lxml urllib3
+```
+
+Запустить из папки `site` (или из корня, где лежат файлы):
+
+```bash
+python proj1.py
+```
+
+Дополнительные режимы:
+
+```bash
+python proj1.py --skip-pure       # только ВКР
+python proj1.py --skip-diploma    # только Pure Portal
+python proj1.py --dry-run         # проверка без записи JSON и отчёта
+```
+
+После успешного запуска обновляются `publications.json`, `parser.log` и `report.md`.
+Для Pure Portal профиль принимается только при точном совпадении полного ФИО.
+Для ВКР учитываются только строки с точным совпадением ФИО в колонке
+«Научный руководитель». Сортировка ВКР — по году по убыванию.
+
+Если сайт недоступен или его HTML изменился, парсер записывает ошибку в `parser.log`.
+При такой ошибке прежние публикации/ВКР не заменяются фиктивными пустыми данными.

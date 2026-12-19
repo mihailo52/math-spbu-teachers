@@ -201,8 +201,16 @@ function openTeacherModal(fio) {
         : '<p class="text-gray-400 text-sm">Нет данных</p>';
 
     const supervisedList = (t.supervised_works && t.supervised_works.length > 0)
-        ? t.supervised_works.map(s => `<li class="text-sm text-gray-700 mb-2"><strong>${s.title}</strong> <span class="text-xs text-gray-500">(${s.year})</span><br><span class="text-xs text-blue-600">${s.type}</span></li>`).join("")
-        : '<p class="text-gray-400 text-sm">Нет данных о руководстве работами</p>';
+        ? t.supervised_works.map(s => `
+            <li class="text-sm text-gray-700 mb-3 pb-3 border-b border-gray-100 last:border-0">
+                <strong>${s.title || "Без названия"}</strong>
+                <span class="text-xs text-gray-500">(${s.year || "год не указан"})</span>
+                ${s.student ? `<div class="text-xs text-gray-600 mt-1">Обучающийся: ${s.student}</div>` : ""}
+                ${s.program ? `<div class="text-xs text-gray-600">Образовательная программа: ${s.program}</div>` : ""}
+                ${s.supervisor ? `<div class="text-xs text-gray-600">Научный руководитель: ${s.supervisor}</div>` : ""}
+                ${s.status ? `<div class="text-xs text-blue-600">Статус: ${s.status}</div>` : ""}
+            </li>`).join("")
+        : '<p class="text-gray-400 text-sm">Подтверждённые сведения о ВКР пока отсутствуют</p>';
 
     const pubsList = (t.publications && t.publications.length > 0)
         ? t.publications.map(p => `
