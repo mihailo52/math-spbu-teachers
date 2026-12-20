@@ -23,6 +23,50 @@ const DEPARTMENT_TOPICS = {
     "геометрии": ["геометрия", "дифференциальная геометрия", "топология"],
 }
 
+// Переводы тематических меток. Оригинал сохраняется в скобках для точности.
+const TOPIC_TRANSLATIONS = {
+    "probabilistic representation": "вероятностное представление",
+    "representation resolvent": "резольвентное представление",
+    "resolvent fractional": "дробная резольвента",
+    "fractional differential": "дробное дифференциальное исчисление",
+    "probabilistic representation resolvent": "вероятностное резольвентное представление",
+    "social engineering": "социальная инженерия",
+    "social engineering attack": "атака с использованием социальной инженерии",
+    "engineering attack": "инженерная атака",
+    "social network": "социальная сеть",
+    "social networks": "социальные сети",
+    "machine learning": "машинное обучение",
+    "deep learning": "глубокое обучение",
+    "computer vision": "компьютерное зрение",
+    "natural language processing": "обработка естественного языка",
+    "data analysis": "анализ данных",
+    "big data": "большие данные",
+    "neural network": "нейронная сеть",
+    "neural networks": "нейронные сети",
+    "differential equations": "дифференциальные уравнения",
+    "partial differential equations": "уравнения в частных производных",
+    "numerical methods": "численные методы",
+    "finite element": "конечный элемент",
+    "finite elements": "конечные элементы",
+    "mathematical modeling": "математическое моделирование",
+    "mathematical model": "математическая модель",
+    "game theory": "теория игр",
+    "probability theory": "теория вероятностей",
+    "statistical modeling": "статистическое моделирование",
+    "fractional calculus": "дробное исчисление",
+    "dynamic systems": "динамические системы",
+    "dynamical systems": "динамические системы",
+    "control systems": "системы управления",
+    "optimal control": "оптимальное управление"
+};
+
+function displayTopicTerm(term) {
+    const original = String(term || "").trim();
+    const key = original.toLocaleLowerCase("en").replace(/\\s+/g, " ");
+    const translated = TOPIC_TRANSLATIONS[key];
+    return translated ? `${translated} (${original})` : original;
+}
+
 // Извлекаем направление научной деятельности с учётом кафедры и ВСЕХ публикаций
 function extractMathematicalTopics(publications, department) {
     if (!publications || publications.length === 0) return [];
@@ -158,7 +202,7 @@ function renderTeachers(list) {
 
         const topics = extractMathematicalTopics(t.publications, t.department);
         const topicsHtml = topics.length > 0
-            ? topics.map(tag => `<span class="bg-indigo-50 text-indigo-700 text-xs px-2.5 py-1 rounded-full">${tag}</span>`).join("")
+            ? topics.map(tag => `<span class="bg-indigo-50 text-indigo-700 text-xs px-2.5 py-1 rounded-full">${displayTopicTerm(tag)}</span>`).join("")
             : '<span class="text-gray-400 text-xs">Темы не определены</span>';
 
         const disciplinesHtml = (t.disciplines && t.disciplines.length > 0)
@@ -193,7 +237,7 @@ function openTeacherModal(fio) {
 
     const topics = extractMathematicalTopics(t.publications, t.department);
     const topicsHtml = topics.length > 0
-        ? topics.map(i => `<span class="bg-indigo-50 text-indigo-700 text-xs px-3 py-1 rounded-full">${i}</span>`).join("")
+        ? topics.map(i => `<span class="bg-indigo-50 text-indigo-700 text-xs px-3 py-1 rounded-full">${displayTopicTerm(i)}</span>`).join("")
         : '<p class="text-gray-400 text-sm">Темы не определены</p>';
 
     const disciplinesList = (t.disciplines && t.disciplines.length > 0)
