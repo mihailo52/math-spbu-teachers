@@ -23,7 +23,8 @@ const DEPARTMENT_TOPICS = {
     "геометрии": ["геометрия", "дифференциальная геометрия", "топология"],
 }
 
-// Переводы тематических меток. Оригинал сохраняется в скобках для точности.
+// Переводы научных терминов. Сначала используется перевод целой фразы,
+// затем — пословный словарь. Исходная формулировка всегда сохраняется в скобках.
 const TOPIC_TRANSLATIONS = {
     "probabilistic representation": "вероятностное представление",
     "representation resolvent": "резольвентное представление",
@@ -57,14 +58,164 @@ const TOPIC_TRANSLATIONS = {
     "dynamic systems": "динамические системы",
     "dynamical systems": "динамические системы",
     "control systems": "системы управления",
-    "optimal control": "оптимальное управление"
+    "optimal control": "оптимальное управление",
+    "calibration relations": "калибровочные соотношения",
+    "relations nonpolynomial": "неполиномиальные соотношения",
+    "nonpolynomial relations": "неполиномиальные соотношения",
+    "nonpolynomial splines": "неполиномиальные сплайны",
+    "calibration relations nonpolynomial": "калибровочные неполиномиальные соотношения",
+    "relations nonpolynomial splines": "неполиномиальные сплайновые соотношения",
+    "gamma ray": "гамма-излучение",
+    "ray bursts": "всплески излучения",
+    "gamma ray bursts": "гамма-всплески",
+    "hubble diagram": "диаграмма Хаббла",
+    "phase locked": "с фазовой автоподстройкой",
+    "thermal cycling": "термическое циклирование",
+    "dynamic fracture": "динамическое разрушение",
+    "two dimensional": "двумерный",
+    "adaptive control": "адаптивное управление",
+    "attitude stabilization": "стабилизация ориентации",
+    "shock wave": "ударная волна",
+    "shock waves": "ударные волны",
+    "high entropy": "высокоэнтропийный",
+    "monte carlo": "метод Монте-Карло",
+    "celestial mechanics": "небесная механика",
+    "singular splines": "особые сплайны",
+    "polar galaxies": "полярные галактики",
+    "electron beam": "электронный пучок",
+    "non equilibrium": "неравновесный",
+    "two phase": "двухфазный",
+    "context free": "контекстно-свободный",
+    "context free querying": "контекстно-свободный запрос",
+    "boundary value": "краевая задача",
+    "simple adaptive control": "простое адаптивное управление",
+    "hidden oscillations": "скрытые колебания",
+    "hidden attractors": "скрытые аттракторы",
+    "transonic flow": "трансзвуковое течение",
+    "gas flows": "течения газа",
+    "microwave discharge": "сверхвысокочастотный разряд",
+    "global stability": "глобальная устойчивость",
+    "trigonometric regression": "тригонометрическая регрессия",
+    "polynomial regression": "полиномиальная регрессия",
+    "planetary satellites": "спутники планет",
+    "elastic plastic": "упругопластический",
+    "earth rotation": "вращение Земли",
+    "asymptotic behavior": "асимптотическое поведение",
+    "spiral galaxies": "спиральные галактики",
+    "globular clusters": "шаровые скопления",
+    "fracture mechanics": "механика разрушения",
+    "quantum channels": "квантовые каналы",
+    "laser pulses": "лазерные импульсы",
+    "laser plasma": "лазерная плазма",
+    "femtosecond laser": "фемтосекундный лазер",
+    "genome wide association": "полногеномный поиск ассоциаций",
+    "cyber physical": "киберфизический",
+    "distributed ledger": "распределённый реестр",
+    "exoplanetary transit": "транзит экзопланеты",
+    "spectral synthesis": "спектральный синтез",
+    "polynomial splines": "полиномиальные сплайны",
+    "social engineering": "социальная инженерия",
+    "phase transition": "фазовый переход",
+    "phase transitions": "фазовые переходы",
+    "plastic deformation": "пластическая деформация",
+    "boundary conditions": "граничные условия",
+    "reinforcement learning": "обучение с подкреплением",
+    "resource allocation": "распределение ресурсов",
+    "gravitational potential": "гравитационный потенциал",
+    "lyapunov exponents": "показатели Ляпунова",
+    "spherical harmonics": "сферические гармоники",
+    "young stars": "молодые звёзды",
+    "neutron stars": "нейтронные звёзды",
+    "chemical reactions": "химические реакции",
+    "free boundary": "свободная граница",
+    "accretion disks": "аккреционные диски",
+    "massive stars": "массивные звёзды",
+    "planetary nebulae": "планетарные туманности",
+    "public transport": "общественный транспорт",
+    "insurance company": "страховая компания",
+    "solar sail": "солнечный парус",
+    "additive manufacturing": "аддитивное производство",
+    "variational inequalities": "вариационные неравенства",
+    "interacting galaxies": "взаимодействующие галактики",
+    "quantum wells": "квантовые ямы",
+    "three body": "задача трёх тел",
+    "rigid body": "твёрдое тело",
+    "optimal subspaces": "оптимальные подпространства",
+    "boundary control": "граничное управление",
+    "orbital dynamics": "орбитальная динамика",
+    "dark clouds": "тёмные облака",
+    "stellar disks": "звёздные диски",
+    "dark halo": "тёмное гало",
+    "shock loading": "ударное нагружение",
+    "charged particles": "заряженные частицы",
+    "stationary noise": "стационарный шум"
+};
+
+// Словарь отдельных слов помогает переводить новые комбинации терминов,
+// которые ещё не внесены в TOPIC_TRANSLATIONS целиком.
+const TOPIC_WORD_TRANSLATIONS = {
+    calibration: "калибровочный", relation: "соотношение", relations: "соотношения",
+    nonpolynomial: "неполиномиальный", spline: "сплайн", splines: "сплайны",
+    gamma: "гамма", ray: "излучение", rays: "лучи", burst: "всплеск", bursts: "всплески",
+    diagram: "диаграмма", representation: "представление", probabilistic: "вероятностный",
+    resolvent: "резольвента", fractional: "дробный", differential: "дифференциальный",
+    social: "социальный", engineering: "инженерный", attack: "атака", network: "сеть",
+    networks: "сети", machine: "машинный", learning: "обучение", deep: "глубокий",
+    computer: "компьютерный", vision: "зрение", natural: "естественный", language: "язык",
+    processing: "обработка", data: "данные", big: "большой", neural: "нейронный",
+    equation: "уравнение", equations: "уравнения", partial: "частный", numerical: "численный",
+    method: "метод", methods: "методы", finite: "конечный", element: "элемент", elements: "элементы",
+    mathematical: "математический", modeling: "моделирование", model: "модель", game: "игра",
+    theory: "теория", probability: "вероятность", statistical: "статистический", statistics: "статистика",
+    dynamic: "динамический", dynamical: "динамический", dynamics: "динамика", system: "система",
+    systems: "системы", control: "управление", optimal: "оптимальный", phase: "фаза", locked: "синхронизированный",
+    thermal: "термический", cycling: "циклирование", fracture: "разрушение", two: "двух",
+    dimensional: "мерный", adaptive: "адаптивный", attitude: "ориентация", stabilization: "стабилизация",
+    shock: "ударный", wave: "волна", waves: "волны", high: "высокий", entropy: "энтропия",
+    singular: "особый", monte: "Монте", carlo: "Карло", celestial: "небесный", mechanics: "механика",
+    polar: "полярный", galaxies: "галактики", galaxy: "галактика", electron: "электронный",
+    beam: "пучок", equilibrium: "равновесие", context: "контекст", free: "свободный",
+    querying: "запрос", boundary: "граничный", value: "значение", simple: "простой",
+    hidden: "скрытый", oscillations: "колебания", attractors: "аттракторы", transonic: "трансзвуковой",
+    flow: "течение", gas: "газ", flows: "течения", microwave: "сверхвысокочастотный",
+    discharge: "разряд", global: "глобальный", stability: "устойчивость", trigonometric: "тригонометрический",
+    regression: "регрессия", polynomial: "полиномиальный", planetary: "планетарный", satellites: "спутники",
+    elastic: "упругий", plastic: "пластический", earth: "Земля", rotation: "вращение",
+    asymptotic: "асимптотический", behavior: "поведение", spiral: "спиральный", clusters: "скопления",
+    globular: "шаровой", quantum: "квантовый", channels: "каналы", laser: "лазерный",
+    pulses: "импульсы", plasma: "плазма", genome: "геномный", association: "ассоциация",
+    cyber: "кибернетический", physical: "физический", distributed: "распределённый", ledger: "реестр",
+    transit: "транзит", spectral: "спектральный", synthesis: "синтез", transition: "переход",
+    transitions: "переходы", deformation: "деформация", conditions: "условия", reinforcement: "с подкреплением",
+    resource: "ресурс", allocation: "распределение", gravitational: "гравитационный", potential: "потенциал",
+    lyapunov: "Ляпунова", exponents: "показатели", spherical: "сферический", harmonics: "гармоники",
+    young: "молодой", stars: "звёзды", neutron: "нейтронный", chemical: "химический", reactions: "реакции",
+    accretion: "аккреционный", disks: "диски", massive: "массивный", nebulae: "туманности",
+    public: "общественный", transport: "транспорт", insurance: "страховой", company: "компания",
+    solar: "солнечный", sail: "парус", additive: "аддитивный", manufacturing: "производство",
+    variational: "вариационный", inequalities: "неравенства", interacting: "взаимодействующий",
+    wells: "ямы", three: "трёх", body: "тело", rigid: "твёрдый", subspaces: "подпространства",
+    orbital: "орбитальный", dark: "тёмный", halo: "гало", loading: "нагружение", charged: "заряженный",
+    particles: "частицы", stationary: "стационарный", noise: "шум", hubble: "Хаббла"
 };
 
 function displayTopicTerm(term) {
     const original = String(term || "").trim();
-    const key = original.toLocaleLowerCase("en").replace(/\\s+/g, " ");
-    const translated = TOPIC_TRANSLATIONS[key];
-    return translated ? `${translated} (${original})` : original;
+    const key = original.toLocaleLowerCase("en").replace(/\s+/g, " ");
+    if (!key || !/[a-z]/i.test(key)) return original;
+
+    const exact = TOPIC_TRANSLATIONS[key];
+    if (exact) return `${exact} (${original})`;
+
+    const words = key.split(/\s+/);
+    const translatedWords = words.map(word => TOPIC_WORD_TRANSLATIONS[word]);
+    // Не выдаём частичный или сомнительный перевод за полный.
+    if (translatedWords.every(Boolean)) {
+        return `${translatedWords.join(" ")} (${original})`;
+    }
+
+    // Для неизвестных терминов сохраняем исходное написание, не придумывая перевод.
+    return original;
 }
 
 // Извлекаем направление научной деятельности с учётом кафедры и ВСЕХ публикаций
